@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Shooter</title>
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/scrollbar.css">
+    <link rel="stylesheet" href="css/cursor.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 遊戲容器 -->
+    <div id="game-container">
+        <!-- Canvas 遊戲畫布 -->
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- 遊戲HUD -->
+        <div id="game-hud" class="hud hidden">
+            <div class="hud-left">
+                <div class="hud-item">
+                    <span class="hud-label">分數</span>
+                    <span id="score" class="hud-value">0</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">關卡</span>
+                    <span id="level" class="hud-value">1</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">武器</span>
+                    <span id="weapon-level" class="hud-value">Lv.1</span>
+                </div>
+            </div>
+            <div class="hud-right">
+                <div class="hud-item">
+                    <span class="hud-label">生命</span>
+                    <span id="lives" class="hud-value">❤❤❤</span>
+                </div>
+                <div class="hud-item hud-energy">
+                    <span class="hud-label">能量</span>
+                    <div class="energy-bar">
+                        <div class="energy-bar-fill" id="energy-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 關卡通知 -->
+        <div id="level-notification" class="level-notification hidden">
+            <div class="level-notification-content">
+                <div class="level-notification-title">關卡</div>
+                <div class="level-notification-number" id="notification-level">2</div>
+                <div class="level-notification-subtitle">準備戰鬥</div>
+            </div>
+        </div>
+
+        <!-- Boss血量條 -->
+        <div id="boss-health-bar" class="boss-health-bar hidden">
+            <div class="boss-health-header">
+                <span class="boss-health-label">BOSS</span>
+                <span class="boss-health-level" id="boss-level">關卡 1</span>
+            </div>
+            <div class="boss-health-bar-container">
+                <div class="boss-health-bar-fill" id="boss-health-fill"></div>
+                <div class="boss-health-bar-text">
+                    <span id="boss-health-current">100</span> / <span id="boss-health-max">100</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Boss登場警告 -->
+        <div id="boss-warning" class="boss-warning hidden">
+            <div class="boss-warning-content">
+                <div class="warning-text">WARNING</div>
+                <div class="boss-name" id="boss-name">BOSS APPROACHING</div>
+                <div class="warning-bar">
+                    <div class="warning-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 連殺提示 -->
+        <div id="combo-display" class="combo-display hidden">
+            <div class="combo-count" id="combo-count">0</div>
+            <div class="combo-text">COMBO</div>
+            <div class="combo-multiplier" id="combo-multiplier">x1.0</div>
+        </div>
+
+        <!-- 開始畫面 -->
+        <div id="start-screen" class="screen">
+            <div class="screen-content">
+                <h1 class="game-title">Space Shooter</h1>
+                
+                <!-- 設定面板 -->
+                <div class="settings-panel">
+                    <div class="form-group">
+                        <label>難度選擇</label>
+                        <div class="custom-dropdown" id="difficulty-dropdown">
+                            <div class="dropdown-header">
+                                <span class="dropdown-selected">普通</span>
+                                <span class="dropdown-arrow">▼</span>
+                            </div>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-item" data-value="easy">簡單</div>
+                                <div class="dropdown-item selected" data-value="normal">普通</div>
+                                <div class="dropdown-item" data-value="hard">困難</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>音效設定</label>
+                        <div class="custom-dropdown" id="sound-dropdown">
+                            <div class="dropdown-header">
+                                <span class="dropdown-selected">開啟</span>
+                                <span class="dropdown-arrow">▼</span>
+                            </div>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-item selected" data-value="on">開啟</div>
+                                <div class="dropdown-item" data-value="off">關閉</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="start-button" class="btn btn-primary btn-large">開始遊戲</button>
+                
+                <!-- 最高分顯示 -->
+                <div class="high-score-display">
+                    <span class="high-score-label">最高分</span>
+                    <span class="high-score-value" id="high-score-display">0</span>
+                </div>
+                
+                <div class="controls-info">
+                    <h3>遊戲操作</h3>
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+                            <span>移動</span>
+                        </div>
+                        <div class="control-item">
+                            <span class="mouse-icon">🖱️ 左鍵</span>
+                            <span>射擊</span>
+                        </div>
+                        <div class="control-item">
+                            <span class="mouse-icon">🖱️ 右鍵</span>
+                            <span>特殊功能</span>
+                        </div>
+                        <div class="control-item">
+                            <kbd>ESC</kbd>
+                            <span>暫停</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 暫停畫面 -->
+        <div id="pause-screen" class="screen hidden">
+            <div class="screen-content">
+                <h2 class="screen-title">遊戲暫停</h2>
+                
+                <!-- 當前統計 -->
+                <div class="pause-stats">
+                    <div class="pause-stat-row">
+                        <span class="pause-stat-label">當前分數</span>
+                        <span class="pause-stat-value" id="pause-score">0</span>
+                    </div>
+                    <div class="pause-stat-row">
+                        <span class="pause-stat-label">當前關卡</span>
+                        <span class="pause-stat-value" id="pause-level">1</span>
+                    </div>
+                    <div class="pause-stat-row">
+                        <span class="pause-stat-label">擊殺數</span>
+                        <span class="pause-stat-value" id="pause-kills">0</span>
+                    </div>
+                    <div class="pause-stat-row">
+                        <span class="pause-stat-label">最高連殺</span>
+                        <span class="pause-stat-value" id="pause-combo">0</span>
+                    </div>
+                    <div class="pause-stat-row">
+                        <span class="pause-stat-label">遊戲時間</span>
+                        <span class="pause-stat-value" id="pause-time">00:00</span>
+                    </div>
+                    <div class="pause-stat-row">
+                        <span class="pause-stat-label">武器等級</span>
+                        <span class="pause-stat-value" id="pause-weapon">Lv.1</span>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button id="resume-button" class="btn btn-primary">繼續</button>
+                    <button id="restart-button" class="btn btn-secondary">重新開始</button>
+                    <button id="quit-button" class="btn btn-outline">退出遊戲</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 遊戲結束畫面 -->
+        <div id="gameover-screen" class="screen hidden">
+            <div class="screen-content">
+                <h2 class="screen-title">遊戲結束</h2>
+                <div class="stats-card">
+                    <div class="stat-item">
+                        <span class="stat-label">最終分數</span>
+                        <span id="final-score" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">最高關卡</span>
+                        <span id="final-level" class="stat-value">1</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">擊殺數</span>
+                        <span id="kill-count" class="stat-value">0</span>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="play-again-button" class="btn btn-primary">再玩一次</button>
+                    <button id="back-menu-button" class="btn btn-outline">返回主選單</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 通關畫面 -->
+        <div id="victory-screen" class="screen hidden">
+            <div class="screen-content">
+                <h2 class="screen-title victory-title">恭喜通關！</h2>
+                <p class="victory-subtitle">您已完成所有10個關卡</p>
+                <div class="stats-card">
+                    <div class="stat-item">
+                        <span class="stat-label">最終分數</span>
+                        <span id="victory-score" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">總擊殺數</span>
+                        <span id="victory-kills" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">通關時間</span>
+                        <span id="victory-time" class="stat-value">00:00</span>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="endless-button" class="btn btn-primary">進入無盡模式</button>
+                    <button id="victory-menu-button" class="btn btn-outline">返回主選單</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 休息畫面 -->
+        <div id="rest-screen" class="screen hidden">
+            <div class="screen-content">
+                <h2 class="screen-title">階段完成</h2>
+                <p class="rest-stage-text" id="rest-stage">第 1 階段完成</p>
+                <p class="rest-next-text" id="rest-next">準備進入關卡 6</p>
+                <div class="rest-timer">
+                    <div class="rest-timer-bar">
+                        <div class="rest-timer-fill"></div>
+                    </div>
+                    <p class="rest-timer-text">5秒後自動繼續...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 模組 -->
+    <script src="js/cursor.js"></script>
+    <script src="js/particle.js"></script>
+    <script src="js/bullet.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/enemy.js"></script>
+    <script src="js/boss.js"></script>
+    <script src="js/powerup.js"></script>
+    <script src="js/achievements.js"></script>
+    <script src="js/damage-number.js"></script>
+    <script src="js/collision.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
+

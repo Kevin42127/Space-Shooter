@@ -1,0 +1,885 @@
+/* ========================================
+   遊戲主要樣式
+   全屏設計
+   ======================================== */
+
+/* ========================================
+   遊戲容器 - 全屏
+   ======================================== */
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--color-bg-dark);
+}
+
+/* 首頁也顯示背景網格和掃描線 */
+#game-container::before,
+#game-container::after {
+    opacity: 1;
+}
+
+/* ========================================
+   Canvas 畫布 - 全屏
+   ======================================== */
+
+#gameCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    background: var(--color-bg-darker);
+    image-rendering: crisp-edges;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -webkit-optimize-contrast;
+}
+
+/* Canvas在選單時也可見 */
+#gameCanvas.menu-mode {
+    z-index: 1;
+}
+
+/* ========================================
+   遊戲 HUD（抬頭顯示器）
+   ======================================== */
+
+#game-hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: var(--spacing-xl);
+    z-index: var(--z-hud);
+    pointer-events: none;
+}
+
+.hud-left,
+.hud-right {
+    display: flex;
+    gap: var(--spacing-xl);
+}
+
+.hud-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid var(--color-border-medium);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md) var(--spacing-lg);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-lg);
+}
+
+.hud-label {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    line-height: 1;
+}
+
+.hud-value {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    text-shadow: var(--glow-sm);
+    font-family: monospace;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+}
+
+/* 能量條 */
+.hud-energy {
+    min-width: 120px;
+}
+
+.energy-bar {
+    width: 100%;
+    height: 20px;
+    background: var(--color-bg-dark);
+    border: 2px solid var(--color-border-medium);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+}
+
+.energy-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #6bcf7f 0%, #4ecdc4 100%);
+    transition: width 0.3s ease-out;
+    box-shadow: 0 0 10px rgba(107, 207, 127, 0.5);
+}
+
+.energy-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+    animation: energyShine 2s linear infinite;
+}
+
+@keyframes energyShine {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(200%); }
+}
+
+/* ========================================
+   畫面疊加層
+   ======================================== */
+
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(5px);
+    z-index: var(--z-screen);
+    animation: fadeIn var(--transition-base);
+}
+
+.screen.hidden {
+    animation: fadeOut var(--transition-base);
+}
+
+.screen-content {
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: var(--spacing-lg);
+    text-align: center;
+    animation: slideUp var(--transition-slow);
+}
+
+/* ========================================
+   標題樣式
+   ======================================== */
+
+.game-title {
+    font-size: clamp(2.5rem, 10vw, 5rem);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-xl);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    text-shadow: var(--glow-lg);
+}
+
+.screen-title {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-lg);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-shadow: var(--glow-md);
+}
+
+.screen-text {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-xl);
+}
+
+/* ========================================
+   掃描線效果（增加科幻感）
+   ======================================== */
+
+#game-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(
+        to right,
+        transparent,
+        var(--color-primary) 50%,
+        transparent
+    );
+    opacity: 0.4;
+    z-index: 2;
+    animation: scan 4s linear infinite;
+    pointer-events: none;
+}
+
+/* ========================================
+   網格背景效果
+   ======================================== */
+
+#game-container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        linear-gradient(0deg, transparent 24%, rgba(255, 255, 255, 0.015) 25%, rgba(255, 255, 255, 0.015) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, 0.015) 75%, rgba(255, 255, 255, 0.015) 76%, transparent 77%, transparent),
+        linear-gradient(90deg, transparent 24%, rgba(255, 255, 255, 0.015) 25%, rgba(255, 255, 255, 0.015) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, 0.015) 75%, rgba(255, 255, 255, 0.015) 76%, transparent 77%, transparent);
+    background-size: 50px 50px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 1;
+}
+
+/* ========================================
+   角落裝飾 - 已移除
+   ======================================== */
+
+/* ========================================
+   通關畫面
+   ======================================== */
+
+.victory-title {
+    color: var(--color-primary);
+    text-shadow: var(--glow-xl);
+    animation: victoryGlow 1s ease-in-out infinite;
+}
+
+@keyframes victoryGlow {
+    0%, 100% {
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+    }
+    50% {
+        text-shadow: 0 0 40px rgba(255, 255, 255, 0.6);
+    }
+}
+
+.victory-subtitle {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-xl);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* ========================================
+   休息畫面
+   ======================================== */
+
+.rest-stage-text {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    margin: var(--spacing-xl) 0;
+    letter-spacing: 0.1em;
+}
+
+.rest-next-text {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-2xl);
+}
+
+.rest-timer {
+    margin-top: var(--spacing-2xl);
+}
+
+.rest-timer-bar {
+    width: 300px;
+    max-width: 100%;
+    height: 6px;
+    background: var(--color-bg-medium);
+    border: 2px solid var(--color-border-medium);
+    border-radius: var(--radius-sm);
+    margin: 0 auto var(--spacing-md);
+    overflow: hidden;
+}
+
+.rest-timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    animation: restTimerCountdown 5s linear forwards;
+}
+
+@keyframes restTimerCountdown {
+    from { width: 100%; }
+    to { width: 0%; }
+}
+
+.rest-timer-text {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-tertiary);
+    letter-spacing: 0.05em;
+}
+
+/* ========================================
+   全屏模式
+   ======================================== */
+
+#game-container:fullscreen {
+    width: 100vw;
+    height: 100vh;
+}
+
+#game-container:-webkit-full-screen {
+    width: 100vw;
+    height: 100vh;
+}
+
+#game-container:-moz-full-screen {
+    width: 100vw;
+    height: 100vh;
+}
+
+#game-container:-ms-fullscreen {
+    width: 100vw;
+    height: 100vh;
+}
+
+/* ========================================
+   最高分顯示
+   ======================================== */
+
+.high-score-display {
+    margin-top: var(--spacing-lg);
+    padding: var(--spacing-md);
+    text-align: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+}
+
+.high-score-label {
+    display: block;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: var(--spacing-xs);
+}
+
+.high-score-value {
+    display: block;
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    font-family: monospace;
+    text-shadow: var(--glow-sm);
+}
+
+.new-record {
+    display: inline-block;
+    margin-left: var(--spacing-md);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--color-primary);
+    color: var(--color-bg-dark);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    border-radius: var(--radius-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+/* ========================================
+   Boss血量條
+   ======================================== */
+
+.boss-health-bar {
+    position: absolute;
+    top: var(--spacing-2xl);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    max-width: 90%;
+    z-index: var(--z-hud);
+    animation: bossHealthBarEnter 0.5s ease-out;
+}
+
+@keyframes bossHealthBarEnter {
+    from {
+        transform: translateX(-50%) translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+}
+
+.boss-health-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+    padding: 0 var(--spacing-sm);
+}
+
+.boss-health-label {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    text-shadow: var(--glow-md);
+}
+
+.boss-health-level {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.boss-health-bar-container {
+    position: relative;
+    height: 30px;
+    background: var(--color-bg-medium);
+    border: 2px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.boss-health-bar-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(
+        90deg,
+        var(--color-primary) 0%,
+        var(--color-secondary) 50%,
+        var(--color-primary) 100%
+    );
+    transition: width 0.3s ease-out;
+    box-shadow: var(--glow-md);
+    animation: bossHealthPulse 2s ease-in-out infinite;
+}
+
+@keyframes bossHealthPulse {
+    0%, 100% {
+        opacity: 0.9;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+.boss-health-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.3) 50%,
+        transparent 100%
+    );
+    animation: bossHealthShine 1.5s linear infinite;
+}
+
+@keyframes bossHealthShine {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(200%);
+    }
+}
+
+.boss-health-bar-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-bg-dark);
+    text-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+    font-family: monospace;
+    z-index: 1;
+    mix-blend-mode: difference;
+}
+
+/* ========================================
+   Boss登場警告
+   ======================================== */
+
+.boss-warning {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: var(--z-screen);
+    pointer-events: none;
+    background: rgba(255, 0, 0, 0.1);
+    opacity: 0;
+}
+
+.boss-warning.show {
+    animation: bossWarningShow 3s ease-out forwards;
+}
+
+@keyframes bossWarningShow {
+    0% {
+        opacity: 0;
+        background: rgba(255, 0, 0, 0);
+    }
+    10% {
+        opacity: 1;
+        background: rgba(255, 0, 0, 0.2);
+    }
+    50% {
+        background: rgba(255, 0, 0, 0.1);
+    }
+    100% {
+        opacity: 0;
+        background: rgba(255, 0, 0, 0);
+    }
+}
+
+.boss-warning-content {
+    text-align: center;
+    animation: warningShake 0.5s ease-in-out infinite;
+}
+
+@keyframes warningShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.warning-text {
+    font-size: clamp(4rem, 15vw, 8rem);
+    font-weight: var(--font-weight-bold);
+    color: #ffffff;
+    text-shadow: 
+        0 0 20px #ff0000,
+        0 0 40px #ff0000,
+        0 0 60px #ff0000;
+    letter-spacing: 0.2em;
+    margin-bottom: var(--spacing-lg);
+    animation: warningBlink 0.5s ease-in-out infinite;
+}
+
+@keyframes warningBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.boss-name {
+    font-size: clamp(1.5rem, 5vw, 3rem);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    text-shadow: var(--glow-md);
+    letter-spacing: 0.15em;
+    margin-bottom: var(--spacing-xl);
+}
+
+.warning-bar {
+    width: 300px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.warning-bar-fill {
+    height: 100%;
+    background: #ffffff;
+    width: 0;
+    animation: warningBarFill 3s linear forwards;
+    box-shadow: 0 0 10px #ffffff;
+}
+
+@keyframes warningBarFill {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+/* ========================================
+   連殺顯示
+   ======================================== */
+
+.combo-display {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 15;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.combo-display.show {
+    animation: comboShow 0.3s ease-out forwards;
+}
+
+.combo-display.pulse {
+    animation: comboPulse 0.2s ease-out;
+}
+
+@keyframes comboShow {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes comboPulse {
+    0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+        transform: translate(-50%, -50%) scale(1.2);
+    }
+}
+
+.combo-count {
+    font-size: clamp(4rem, 12vw, 8rem);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    text-shadow: 
+        0 0 20px var(--color-primary),
+        0 0 40px var(--color-primary);
+    font-family: monospace;
+    line-height: 1;
+}
+
+.combo-text {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-secondary);
+    letter-spacing: 0.3em;
+    margin-top: var(--spacing-sm);
+}
+
+.combo-multiplier {
+    font-size: clamp(1.5rem, 5vw, 3rem);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+    text-shadow: var(--glow-md);
+    margin-top: var(--spacing-xs);
+}
+
+/* ========================================
+   螢幕震動效果
+   ======================================== */
+
+@keyframes screenShake {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-2px, 2px); }
+    20% { transform: translate(2px, -2px); }
+    30% { transform: translate(-2px, -2px); }
+    40% { transform: translate(2px, 2px); }
+    50% { transform: translate(-2px, 2px); }
+    60% { transform: translate(2px, -2px); }
+    70% { transform: translate(-2px, -2px); }
+    80% { transform: translate(2px, 2px); }
+    90% { transform: translate(-2px, -2px); }
+}
+
+@keyframes screenShakeHeavy {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-5px, 5px); }
+    20% { transform: translate(5px, -5px); }
+    30% { transform: translate(-5px, -5px); }
+    40% { transform: translate(5px, 5px); }
+    50% { transform: translate(-5px, 5px); }
+    60% { transform: translate(5px, -5px); }
+    70% { transform: translate(-5px, -5px); }
+    80% { transform: translate(5px, 5px); }
+    90% { transform: translate(-5px, -5px); }
+}
+
+.screen-shake {
+    animation: screenShake 0.3s ease-in-out;
+}
+
+.screen-shake-heavy {
+    animation: screenShakeHeavy 0.5s ease-in-out;
+}
+
+/* 閃光效果已移除 - 適合黑暗環境遊玩 */
+
+/* ========================================
+   關卡通知
+   ======================================== */
+
+.level-notification {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    z-index: var(--z-screen);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.level-notification.show {
+    animation: levelNotificationShow 2s ease-out forwards;
+}
+
+@keyframes levelNotificationShow {
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+    }
+    15% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 1;
+    }
+    30% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+    70% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0;
+    }
+}
+
+.level-notification-content {
+    text-align: center;
+    padding: var(--spacing-2xl) var(--spacing-3xl);
+    background: rgba(0, 0, 0, 0.9);
+    border: 3px solid var(--color-primary);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--glow-xl), var(--shadow-xl);
+}
+
+.level-notification-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: var(--spacing-sm);
+}
+
+.level-notification-number {
+    font-size: 8rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    line-height: 1;
+    text-shadow: var(--glow-xl);
+    margin: var(--spacing-md) 0;
+    font-family: monospace;
+}
+
+.level-notification-subtitle {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-top: var(--spacing-md);
+}
+
+/* ========================================
+   響應式設計
+   ======================================== */
+
+@media (max-height: 800px) {
+    .screen-content {
+        padding: var(--spacing-md);
+    }
+}
+
+@media (max-width: 768px) {
+    #game-hud {
+        padding: var(--spacing-md);
+    }
+    
+    .hud-left,
+    .hud-right {
+        gap: var(--spacing-md);
+    }
+    
+    .hud-item {
+        padding: var(--spacing-sm) var(--spacing-md);
+    }
+    
+    .hud-value {
+        font-size: var(--font-size-xl);
+    }
+    
+    .screen-content {
+        padding: var(--spacing-md);
+        width: 95%;
+    }
+}
+
+@media (max-width: 480px) {
+    .game-title {
+        font-size: var(--font-size-2xl);
+    }
+    
+    .game-subtitle {
+        font-size: var(--font-size-lg);
+    }
+    
+    .screen-title {
+        font-size: var(--font-size-2xl);
+    }
+    
+    .hud-value {
+        font-size: var(--font-size-lg);
+    }
+}
+
+/* ========================================
+   效能優化
+   ======================================== */
+
+#gameCanvas {
+    will-change: transform;
+}
+
+.screen {
+    will-change: opacity;
+}
+
+/* ========================================
+   列印樣式
+   ======================================== */
+
+@media print {
+    #game-container {
+        display: none;
+    }
+}
+

@@ -1,0 +1,119 @@
+/* ========================================
+   進階自訂滾動條樣式
+   ======================================== */
+
+/* 特殊效果：滾動時的動畫 */
+.screen-content::-webkit-scrollbar-thumb {
+    position: relative;
+}
+
+.screen-content::-webkit-scrollbar-thumb::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.2) 50%,
+        transparent 100%
+    );
+    animation: scrollbarShine 2s linear infinite;
+}
+
+@keyframes scrollbarShine {
+    from {
+        transform: translateY(-100%);
+    }
+    to {
+        transform: translateY(200%);
+    }
+}
+
+/* 滾動條軌道裝飾線條 */
+.screen-content::-webkit-scrollbar-track {
+    background: 
+        linear-gradient(90deg, 
+            transparent 0%, 
+            var(--color-border-light) 1%, 
+            transparent 2%,
+            var(--color-bg-dark) 2%,
+            var(--color-bg-dark) 100%
+        );
+    border-left: 1px solid var(--color-border-light);
+}
+
+/* 滾動條按鈕（如果瀏覽器支持） */
+::-webkit-scrollbar-button {
+    display: none;
+}
+
+/* 暗黑科技風格的滾動條（可選） */
+.cyber-scrollbar::-webkit-scrollbar-track {
+    background: var(--color-bg-dark);
+    border-left: 2px solid var(--color-border-medium);
+    position: relative;
+}
+
+.cyber-scrollbar::-webkit-scrollbar-track::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        var(--color-primary) 50%,
+        transparent 100%
+    );
+    animation: trackScan 3s linear infinite;
+}
+
+@keyframes trackScan {
+    from {
+        transform: translateY(-100%);
+    }
+    to {
+        transform: translateY(100%);
+    }
+}
+
+.cyber-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-bg-light);
+    border: 1px solid var(--color-primary);
+    border-radius: 0;
+    box-shadow: 
+        0 0 5px var(--color-primary),
+        inset 0 0 5px rgba(255, 255, 255, 0.1);
+}
+
+.cyber-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--color-bg-medium);
+    box-shadow: 
+        0 0 10px var(--color-primary),
+        inset 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+/* 極簡風格滾動條 */
+.minimal-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.minimal-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.minimal-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-border-medium);
+    border-radius: var(--radius-full);
+    border: none;
+}
+
+.minimal-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+}
+
